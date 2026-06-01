@@ -1,0 +1,98 @@
+#include <iostream>
+#include <windows.h>
+#include <conio.h>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+void gotoxy(int x, int y) {
+    COORD coord = { (SHORT)x, (SHORT)y };
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+}
+
+int main() {
+
+    string art[] = {
+        "             _.-;;-._",
+        "      '-..-'|   ||   |",
+        "      '-..-'|_.-;;-._|",
+        "      '-..-'|   ||   |",
+        "      '-..-'|_.-''-._|"
+    };
+
+    vector<string> messages;
+
+    int lines = 5;
+    int x = 5, y = 4;
+    int dx = 1, dy = 1;
+
+    int width = 120;
+    int height = 30;
+
+    string input = "";
+
+    while (true) {
+        system("cls");
+
+        cout << "****************************************\n";
+        cout << "*   Displaying a marquee console!      *\n";
+        cout << "****************************************\n";
+
+        for (int i = 0; i < lines; i++) {
+            gotoxy(x, y + i);
+            cout << art[i];
+        }
+
+        gotoxy(0, height - 8);
+        cout << "Enter text (Press Enter to save, Q to quit): " << input;
+
+        gotoxy(0, height - 6);
+        cout << "Last 5 Displays:";
+
+        for (int i = 0; i < messages.size(); i++) {
+            gotoxy(0, height - 5 + i);
+            cout << messages[i];
+        }
+
+        x += dx;
+        y += dy;
+
+        if (x <= 0 || x >= width - 30)
+            dx = -dx;
+
+        if (y <= 3 || y >= height - lines - 9)
+            dy = -dy;
+
+        Sleep(6);
+
+        if (_kbhit()) {
+            char ch = _getch();
+
+            if (ch == 'q' || ch == 'Q')
+                break;
+
+            else if (ch == 13) {
+                if (!input.empty()) {
+                    messages.push_back(input);
+
+                    if (messages.size() > 5)
+                        messages.erase(messages.begin());
+
+                    input = "";
+                }
+            }
+
+            else if (ch == 8) {
+                if (!input.empty())
+                    input.pop_back();
+            }
+
+            else {
+                input += ch;
+            }
+        }
+    }
+
+    return 0;
+}
